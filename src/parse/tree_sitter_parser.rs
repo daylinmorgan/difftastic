@@ -2,7 +2,7 @@
 
 use line_numbers::LinePositions;
 use streaming_iterator::StreamingIterator as _;
-use tree_sitter as ts;
+use tree_sitter::{self as ts};
 use typed_arena::Arena;
 
 use super::syntax::{self, MatchedPos, StringKind};
@@ -85,6 +85,7 @@ extern "C" {
     fn tree_sitter_janet_simple() -> ts::Language;
     fn tree_sitter_kotlin() -> ts::Language;
     fn tree_sitter_latex() -> ts::Language;
+    fn tree_sitter_nim() -> ts::Language;
     fn tree_sitter_smali() -> ts::Language;
     fn tree_sitter_scss() -> ts::Language;
 }
@@ -776,6 +777,29 @@ pub(crate) fn from_language(language: guess::Language) -> TreeSitterConfig {
                 highlight_query: ts::Query::new(
                     &language,
                     include_str!("../../vendored_parsers/highlights/newick.scm"),
+                )
+                .unwrap(),
+                sub_languages: vec![],
+            }
+        }
+        Nim => {
+            let language = unsafe { tree_sitter_nim() };
+            TreeSitterConfig {
+                language: language.clone(),
+                atom_nodes: [
+                    "char_literal",
+                    "interpreted_string_literal",
+                    "raw_string_literal",
+                    "long_string_literal",
+                    "generalized_string",
+                ]
+                .into_iter()
+                .collect(),
+                delimiter_tokens: vec![("{", "}"), ("[", "]"), ("(", ")"), ("{.", ".}")],
+                ignore_trailing_tokens: vec![],
+                highlight_query: ts::Query::new(
+                    &language,
+                    include_str!("../../vendored_parsers/highlights/nim.scm"),
                 )
                 .unwrap(),
                 sub_languages: vec![],
